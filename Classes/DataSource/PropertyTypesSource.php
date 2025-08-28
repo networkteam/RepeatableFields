@@ -3,7 +3,7 @@
 namespace Mireo\RepeatableFields\DataSource;
 
 use Neos\Neos\Service\DataSource\AbstractDataSource;
-use Neos\ContentRepository\Domain\Model\NodeInterface;
+use Neos\ContentRepository\Core\Projection\ContentGraph\Node;
 use Neos\Flow\Annotations as Flow;
 
 class PropertyTypesSource extends AbstractDataSource
@@ -25,12 +25,12 @@ class PropertyTypesSource extends AbstractDataSource
      *
      * The return value must be JSON serializable data structure.
      *
-     * @param NodeInterface $node The node that is currently edited (optional)
+     * @param Node $node The node that is currently edited (optional)
      * @param array $arguments Additional arguments (key / value)
      * @return mixed JSON serializable data
      * @api
      */
-    public function getData(NodeInterface $node = null, array $arguments = [])
+    public function getData(Node $node = null, array $arguments = [])
     {
         return $this->dataTypes;
     }

@@ -2,9 +2,8 @@
 
 namespace Mireo\RepeatableFields\Model;
 
-use Neos\ContentRepository\Domain\Model\NodeType;
 use Neos\Flow\Annotations as Flow;
-use Neos\Neos\Domain\Service\ContentContext;
+use Neos\ContentRepository\Core\NodeType\NodeType;
 use Neos\Neos\Ui\Domain\Service\NodePropertyConversionService;
 use Neos\Utility\Arrays;
 
@@ -42,31 +41,25 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
      */
     private $position = 0;
 
-    /**
-     * @var ContentContext
-     */
-    private $context;
 
     /**
      * @var array
      */
     private $proprties;
 
-    public function __construct(array $source, $context, $properties)
+    public function __construct(array $source, $properties)
     {
         $this->proprties = $properties;
-        $this->context = $context;
         $this->source = $source;
     }
 
     public function initializeObject()
     {
         $source = $this->source;
-        $context = $this->context;
         $properties = $this->proprties;
         $convertedProps = [];
         $byIndexes = [];
-        if ($source && $context && $properties) {
+        if ($source && $properties) {
             if (!is_array($source)) {
                 $source = json_decode($source, true) ?? [];
             }
@@ -84,7 +77,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
                         $targ = $conf['type'] ?? 'string';
 
                         if ($targ == "repeatable") {
-                            $v = new Repeatable(is_array($val) ? $val : [], $context, $conf["editorOptions"]);
+                            $v = new Repeatable(is_array($val) ? $val : [], $conf["editorOptions"]);
                             //                            \Neos\Flow\var_dump($v);exit;
                         } else {
                             $propConf = [
@@ -92,7 +85,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
                             ];
                             $nodeType = new NodeType('test', [], $propConf);
                             $nodeType->getFullConfiguration();
-                            $v = $this->nodePropertyConversionService->convert($nodeType, $index, $val, $context);
+                            $v = $this->nodePropertyConversionService->convert($nodeType, $val);
                         }
                         //                        $byIndexes[$index][] = $v;
                     } else {

@@ -55,14 +55,13 @@ class RepeatableConverter extends AbstractTypeConverter
      */
     public function convertFrom($source, $targetType, array $subProperties = [], PropertyMappingConfigurationInterface $configuration = null)
     {
-        $context = $configuration->getConfigurationValue('Mireo\RepeatableFields\TypeConverter\RepeatableConverter', 'context');
         $properties = $configuration->getConfigurationValue('Mireo\RepeatableFields\TypeConverter\RepeatableConverter', 'properties');
 
         if (!is_array($source)) {
             $source = json_decode($source);
         }
 
-        $repeatable = new Repeatable((array)$source, $context, $properties);
+        $repeatable = new Repeatable((array)$source, $properties);
         //        \Neos\Flow\var_dump(Neos\Utility\Arrays::getValueByPath($repeatable, "."));
         //        \Neos\Flow\var_dump(is_array($repeatable));
         //        \Neos\Flow\var_dump($repeatable[0]);exit;

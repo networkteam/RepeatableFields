@@ -3,7 +3,8 @@
 namespace Mireo\RepeatableFields\Aspects;
 
 use Mireo\RepeatableFields\Service\NodePropertyHelper;
-use Neos\ContentRepository\Domain\Model\Node;
+use Neos\ContentRepositoryRegistry\ContentRepositoryRegistry;
+use Neos\ContentRepository\Core\Projection\ContentGraph\Node;
 use Neos\Flow\Annotations as Flow;
 use Neos\Flow\Aop\JoinPointInterface;
 
@@ -23,6 +24,12 @@ class PropertyMapperAspect
     protected NodePropertyHelper $nodePropertyHelper;
 
     /**
+     * @Flow\Inject
+     * @var ContentRepositoryRegistry
+     */
+    protected ContentRepositoryRegistry $contentRepositoryRegistry;
+
+    /**
      * Proper property mapper for repeatable field
      * @Flow\Around("method(Neos\ContentRepository\Domain\Model\Node->getProperty())")
      * @param JoinPointInterface $joinPoint The current joinpoint
@@ -38,7 +45,8 @@ class PropertyMapperAspect
         $explodedPropertyName = explode('.', $propertyName);
 
         if ($explodedPropertyName) {
-            $expectedPropertyType = $node->getNodeType()->getPropertyType($explodedPropertyName[0]);
+            $contentRepository = $this->contentRepositoryRegistry->get($node->contentRepositoryId);
+            $expectedPropertyType = $contentRepository->getNodeTypeManager()->getNodeType($node->nodeTypeName)->getPropertyType($explodedPropertyName[0]);
 
             if ($expectedPropertyType == 'repeatable') {
                 return $this->nodePropertyHelper->getRepeatableValue($node, $propertyName);
