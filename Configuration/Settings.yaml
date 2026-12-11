@@ -36,3 +36,11 @@ Neos:
         stylesheets:
           'Mireo.RepeatableFields:RepeatableField':
             resource: 'resource://Mireo.RepeatableFields/Public/Plugin.css'
+  ContentRepositoryRegistry:
+    presets:
+      default:
+        propertyConverters:
+          RepeatableNormalizer:
+            className: Mireo\RepeatableFields\Normalizer\RepeatableNormalizer
+            # before the generic object normalizers, which would serialize RepeatableValue as {"value": [...]}
+            position: start

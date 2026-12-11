@@ -3,7 +3,6 @@
 namespace Mireo\RepeatableFields\Model;
 
 use Neos\Flow\Annotations as Flow;
-use Neos\ContentRepository\Core\NodeType\NodeType;
 use Neos\Neos\Ui\Domain\Service\NodePropertyConversionService;
 use Neos\Utility\Arrays;
 
@@ -12,7 +11,7 @@ use Neos\Utility\Arrays;
  *
  * @api
  */
-class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAccess
+class Repeatable implements \repeatable, \Iterator, \JsonSerializable, \Countable, \ArrayAccess
 {
 
     /**
@@ -80,12 +79,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
                             $v = new Repeatable(is_array($val) ? $val : [], $conf["editorOptions"]);
                             //                            \Neos\Flow\var_dump($v);exit;
                         } else {
-                            $propConf = [
-                                'properties' => [$index => ['type' => $targ]]
-                            ];
-                            $nodeType = new NodeType('test', [], $propConf);
-                            $nodeType->getFullConfiguration();
-                            $v = $this->nodePropertyConversionService->convert($nodeType, $val);
+                            $v = $this->nodePropertyConversionService->convert($targ, $this->normalizeRawValue($val));
                         }
                         //                        $byIndexes[$index][] = $v;
                     } else {
@@ -112,6 +106,20 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
     public function setSource(array $source): void
     {
         $this->source = $source;
+    }
+
+    /**
+     * The node property conversion service only accepts the raw values the editor sends
+     */
+    private function normalizeRawValue(mixed $value): string|array|null
+    {
+        if (is_bool($value)) {
+            return $value ? 'true' : 'false';
+        }
+        if (is_int($value) || is_float($value)) {
+            return (string)$value;
+        }
+        return $value;
     }
 
     /**
@@ -161,7 +169,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
      * @return mixed Can return any type.
      * @since 5.0.0
      */
-    public function current()
+    public function current(): mixed
     {
         return $this->byGroups[$this->position];
     }
@@ -172,7 +180,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
      * @return void Any returned value is ignored.
      * @since 5.0.0
      */
-    public function next()
+    public function next(): void
     {
         $this->position++;
     }
@@ -183,7 +191,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
      * @return mixed scalar on success, or null on failure.
      * @since 5.0.0
      */
-    public function key()
+    public function key(): mixed
     {
         return $this->position;
     }
@@ -195,7 +203,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
      * Returns true on success or false on failure.
      * @since 5.0.0
      */
-    public function valid()
+    public function valid(): bool
     {
         if (isset($this->byGroups[$this->position])) {
             return true;
@@ -209,12 +217,12 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
      * @return void Any returned value is ignored.
      * @since 5.0.0
      */
-    public function rewind()
+    public function rewind(): void
     {
         $this->position = 0;
     }
 
-    public function jsonSerialize()
+    public function jsonSerialize(): mixed
     {
         return $this->source;
     }
@@ -224,7 +232,7 @@ class Repeatable implements \Iterator, \JsonSerializable, \Countable, \ArrayAcce
         return is_array($this->source) ? $this->source : [];
     }
 
-    public function __toString()
+    public function __toString(): string
     {
         return json_encode($this->source);
     }
